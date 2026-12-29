@@ -232,11 +232,11 @@ void MidiSeqLV2::run (uint32_t nframes )
 
                 inEv.channel = di[0] & 0x0f;
                 inEv.data=di[1];
-                int tick = ((uint64_t)(curFrame - transportFramesDelta) * nframes
-                            +(uint64_t)(&event->time.frames) % nframes)
-                            *TPQN*tempo/nframes/60/sampleRate + tempoChangeTick;
+                const uint32_t frame = event->time.frames;
+                int tick = (curFrame - transportFramesDelta + frame)
+                            * TPQN * tempo / 60 / sampleRate + tempoChangeTick;
                 if (handleEvent(inEv, tick - 2)) //if event is unmatched, forward it
-                    forgeMidiEvent((int)((uint64_t)(&event->time.frames) % nframes), di, 3);
+                    forgeMidiEvent(frame, di, 3);
                 if (needsGUIUpdate) {
                     sendParameter(TRANSPOSE, transp);
                     sendParameter(VELOCITY, vel);
